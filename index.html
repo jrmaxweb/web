@@ -8,6 +8,7 @@
 <meta name="description" content="JR MAX Web Services creates premium, modern and responsive websites for businesses, brands and creators.">
 <meta name="theme-color" content="#03040a">
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
@@ -682,7 +683,7 @@ header{background:rgba(3,4,10,.88);border-bottom:1px solid rgba(0,234,255,.14)}
 <header>
   <div class="container nav">
     <a href="#home" class="logo" aria-label="JR MAX Web Services Home">
-      <img src="assets\Neon JR MAX Web Services Logo.png" alt="JR MAX Web Services logo">
+      <img src="assets/logo.png" alt="JR MAX Web Services logo">
       <span class="logo-text">JR MAX <span>WEB</span><small>WEB SERVICES</small></span>
     </a>
     <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation" aria-expanded="false">☰</button>
@@ -703,8 +704,8 @@ header{background:rgba(3,4,10,.88);border-bottom:1px solid rgba(0,234,255,.14)}
   <div class="container hero-grid">
     <div class="reveal">
       <div class="tag">Independent Digital Studio</div>
-      <h1>We Build<br>Websites That<br><em>Build Businesses.</em></h1>
-      <p class="hero-desc">
+      <h1 id="heroHeading">We Build<br>Websites That<br><em>Build Businesses.</em></h1>
+      <p class="hero-desc" id="heroDescription">
         Transform your ideas into powerful digital experiences.
         We create modern, responsive and professional websites
         designed to help your business grow.
@@ -854,7 +855,7 @@ header{background:rgba(3,4,10,.88);border-bottom:1px solid rgba(0,234,255,.14)}
       <article class="price-card reveal">
         <h3>Starter</h3>
         <p class="desc">Perfect for individuals and small businesses starting online.</p>
-        <div class="price">₹1,999 <small>/ starting</small></div>
+        <div class="price">₹<span id="starterPrice">1,999</span> <small>/ starting</small></div>
         <ul>
           <li>Single-page website</li>
           <li>Mobile responsive</li>
@@ -870,7 +871,7 @@ header{background:rgba(3,4,10,.88);border-bottom:1px solid rgba(0,234,255,.14)}
         <div class="popular">POPULAR</div>
         <h3>Business</h3>
         <p class="desc">A professional digital presence for growing businesses.</p>
-        <div class="price">₹4,999 <small>/ starting</small></div>
+        <div class="price">₹<span id="businessPrice">4,999</span> <small>/ starting</small></div>
         <ul>
           <li>Up to 5 sections/pages as agreed</li>
           <li>Responsive premium design</li>
@@ -920,13 +921,14 @@ header{background:rgba(3,4,10,.88);border-bottom:1px solid rgba(0,234,255,.14)}
       <div class="upi-id" id="upiId">8489446567@fam</div>
       <div class="upi-actions">
         <button type="button" class="outline-btn" id="copyUpi">Copy UPI ID</button>
-        <a class="gold-btn" href="upi://pay?pa=8489446567%40fam&amp;pn=JR%20MAX%20Web%20Services&amp;cu=INR">Pay using UPI ↗</a>
+        <a class="gold-btn" id="payUpiBtn" href="upi://pay?pa=8489446567%40fam&amp;pn=JR%20MAX%20Web%20Services&amp;cu=INR">Pay using UPI ↗</a>
       </div>
-      <p class="upi-note">The UPI button opens a compatible payment app on supported devices. After payment, share your transaction screenshot or UTR number with us on WhatsApp. Please verify the recipient name and amount in your UPI app before approving.</p>
+      <p class="upi-note">Payee: <strong id="paymentRecipient">JR MAX Web Services</strong><br>The UPI button opens a compatible payment app on supported devices. After payment, share your transaction screenshot or UTR number with us on WhatsApp. Please verify the recipient name and amount in your UPI app before approving.</p>
       <p class="upi-feedback" id="upiFeedback" aria-live="polite"></p>
     </div>
   </div>
 </section>
+
 
 <!-- PORTFOLIO -->
 <section class="section" id="portfolio">
@@ -1040,22 +1042,15 @@ header{background:rgba(3,4,10,.88);border-bottom:1px solid rgba(0,234,255,.14)}
   <div class="container about-grid">
     <div class="about-panel reveal">
       <div class="about-emblem about-logo-wrap">
-        <img src="assets\Neon JR MAX Web Services Logo.png" alt="JR MAX Web Services — Build, Create, Grow" class="about-logo">
+        <img src="assets/logo.png" alt="JR MAX Web Services — Build, Create, Grow" class="about-logo">
         <p style="color:#00eaff;font-size:11px;margin-top:14px;letter-spacing:3px">BUILD • CREATE • GROW</p>
       </div>
     </div>
     <div class="about-text reveal">
       <div class="tag">About JR MAX</div>
-      <h2 class="section-title">We believe every business deserves a <span class="gold">great website.</span></h2>
-      <p>
-        JR MAX Web Services is a digital web development brand focused on
-        creating modern, user-friendly and affordable websites.
-      </p>
-      <p>
-        Our goal is to help small businesses, entrepreneurs and creators
-        establish their online presence with websites that look professional
-        and are easy to use.
-      </p>
+      <h2 class="section-title" id="aboutHeading">We believe every business deserves a <span class="gold">great website.</span></h2>
+      <p id="aboutText1">JR MAX Web Services is a digital web development brand focused on creating modern, user-friendly and affordable websites.</p>
+      <p id="aboutText2">Our goal is to help small businesses, entrepreneurs and creators establish their online presence with websites that look professional and are easy to use.</p>
 
       <div class="why-grid">
         <div class="why-item">
@@ -1150,9 +1145,9 @@ header{background:rgba(3,4,10,.88);border-bottom:1px solid rgba(0,234,255,.14)}
           <span>WHATSAPP</span>
           <strong id="whatsappDisplay">Set your WhatsApp number</strong>
         </a>
-        <a class="contact-link" href="mailto:YOUR_EMAIL_HERE">
+        <a class="contact-link" href="mailto:YOUR_EMAIL_HERE" id="emailContact">
           <span>EMAIL</span>
-          <strong>YOUR_EMAIL_HERE</strong>
+          <strong id="emailDisplay">YOUR_EMAIL_HERE</strong>
         </a>
         <div class="contact-link">
           <span>WORKING STYLE</span>
@@ -1228,7 +1223,7 @@ header{background:rgba(3,4,10,.88);border-bottom:1px solid rgba(0,234,255,.14)}
   <div class="container">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a href="#home" class="logo" aria-label="JR MAX Web Services Home"><img src="assets\Neon JR MAX Web Services Logo.png" alt="JR MAX logo"><span class="logo-text">JR MAX <span>WEB</span><small>WEB SERVICES</small></span></a>
+        <a href="#home" class="logo" aria-label="JR MAX Web Services Home"><img src="assets/logo.png" alt="JR MAX logo"><span class="logo-text">JR MAX <span>WEB</span><small>WEB SERVICES</small></span></a>
         <p>Creating modern digital experiences for businesses, brands and creators.</p>
       </div>
 
@@ -1286,8 +1281,6 @@ const CONFIG = {
   // Enter your WhatsApp number WITH country code.
   // Example: India = 91 followed by your number.
   whatsapp: "918489446567",
-
-  // Replace this with your real email address.
   email: "YOUR_EMAIL_HERE"
 };
 
@@ -1320,12 +1313,12 @@ function getWhatsAppNumber(){
 
 function validWhatsApp(){
   const number = getWhatsAppNumber();
-  return number.length >= 10 && number !== "918489446567";
+  return number.length >= 10;
 }
 
 function openWhatsApp(message){
   if(!validWhatsApp()){
-    alert("Please configure your WhatsApp number in the CONFIG section of this HTML file.");
+    alert("WhatsApp contact is not configured yet. Please contact the website owner.");
     return;
   }
   const url = "https://wa.me/" + getWhatsAppNumber() + "?text=" + encodeURIComponent(message);
@@ -1441,12 +1434,29 @@ document.getElementById("year").textContent=new Date().getFullYear();
 /* =========================================================
    EMAIL DISPLAY
    ========================================================= */
-if(CONFIG.email !== "YOUR_EMAIL_HERE"){
-  document.querySelectorAll('a[href="mailto:YOUR_EMAIL_HERE"]').forEach(a=>{
-    a.href="mailto:"+CONFIG.email;
-    a.querySelector("strong").textContent=CONFIG.email;
-  });
+
+</script>
+
+
+<script>
+// Public website settings: read-only access to the Supabase site_settings row.
+const JR_SUPABASE_URL = 'https://sgxcabslhxpdimpdlaom.supabase.co';
+const JR_SUPABASE_KEY = 'sb_publishable_zMYx5FrjlDXfo6zoeCk98Q_MnxsGmWB';
+const jrDefaults = {whatsapp:"918489446567",whatsappDisplay:"+91 84894 46567",email:"YOUR_EMAIL_HERE",upiId:"8489446567@fam",paymentName:"JR MAX Web Services",heroHeading:"We Build Websites That Build Businesses.",heroDescription:"Transform your ideas into powerful digital experiences. We create modern, responsive and professional websites designed to help your business grow.",aboutHeading:"We believe every business deserves a great website.",aboutText1:"JR MAX Web Services is a digital web development brand focused on creating modern, user-friendly and affordable websites.",aboutText2:"Our goal is to help small businesses, entrepreneurs and creators establish their online presence with websites that look professional and are easy to use.",starterPrice:"1,999",businessPrice:"4,999",storePrice:"7,999+",sectionVisibility:{services:true,pricing:true,payment:true,portfolio:true,about:true,contact:true}};
+function jrText(id,value){const el=document.getElementById(id);if(el && value!==undefined && value!==null)el.textContent=String(value);}
+function jrApplySettings(raw){
+ const s={...jrDefaults,...(raw||{})};
+ jrText("heroHeading",s.heroHeading);jrText("heroDescription",s.heroDescription);jrText("aboutHeading",s.aboutHeading);jrText("aboutText1",s.aboutText1);jrText("aboutText2",s.aboutText2);
+ jrText("starterPrice",s.starterPrice);jrText("businessPrice",s.businessPrice);jrText("storePrice",s.storePrice);jrText("whatsappDisplay",s.whatsappDisplay||s.whatsapp);jrText("upiId",s.upiId);jrText("paymentRecipient",s.paymentName||"JR MAX Web Services");
+ CONFIG.whatsapp=String(s.whatsapp||jrDefaults.whatsapp).replace(/\D/g,"");CONFIG.email=s.email||jrDefaults.email;
+ const wa="https://wa.me/"+CONFIG.whatsapp;document.getElementById("floatingWhatsApp").href=wa;document.getElementById("contactWhatsApp").href=wa;
+ const mail=document.getElementById("emailContact");if(mail){mail.href=CONFIG.email&&CONFIG.email!=="YOUR_EMAIL_HERE"?"mailto:"+CONFIG.email:"#";jrText("emailDisplay",CONFIG.email);}
+ const upi="upi://pay?pa="+encodeURIComponent(s.upiId||jrDefaults.upiId)+"&pn="+encodeURIComponent(s.paymentName||jrDefaults.paymentName)+"&cu=INR";document.getElementById("payUpiBtn").href=upi;
+ const vis=s.sectionVisibility||jrDefaults.sectionVisibility;for(const [key,visible] of Object.entries(vis)){const el=document.getElementById(key);if(el)el.style.display=visible===false?"none":"";}
 }
+(async()=>{
+ try{const client=window.supabase.createClient(JR_SUPABASE_URL,JR_SUPABASE_KEY);const {data,error}=await client.from("site_settings").select("settings").eq("id",1).maybeSingle();if(error)throw error;if(data&&data.settings)jrApplySettings(data.settings);}catch(err){console.warn("JR MAX live settings could not be loaded; showing built-in defaults.",err.message);jrApplySettings(jrDefaults);}
+})();
 </script>
 
 </body>
