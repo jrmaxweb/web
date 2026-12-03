@@ -18,7 +18,7 @@
 <div class="layout">
 <form class="form-card animate" id="projectForm">
 <div class="section-head"><div class="number">01</div><div><h2>Your details</h2><p>How can we contact you?</p></div></div>
-<div class="fields"><div class="field"><label for="customerName">Full name *</label><input id="customerName" name="customerName" required placeholder="Your name"></div><div class="field"><label for="phone">WhatsApp / phone number *</label><input id="phone" name="phone" required type="tel" placeholder="+91 98765 43210"></div><div class="field"><label for="email">Email address (optional)</label><input id="email" name="email" type="email" placeholder="you@example.com"></div><div class="field"><label for="business">Business / brand name (optional)</label><input id="business" name="business" placeholder="Your business name"></div><div class="field full"><label for="selectedPackage">Selected package</label><select id="selectedPackage"><option value="No package selected">No package selected / Custom project</option><option value="Starter Website - ₹1,999">Starter Website — ₹1,999</option><option value="Business Website - ₹4,999">Business Website — ₹4,999</option><option value="Online Store - ₹7,999+">Online Store — ₹7,999+</option></select><p class="hint">If you chose a package on our website, it will appear here automatically. You can change it anytime.</p></div></div>
+<div class="fields"><div class="field"><label for="customerName">Full name *</label><input id="customerName" name="customerName" required placeholder="Your name"></div><div class="field"><label for="phone">WhatsApp / phone number *</label><input id="phone" name="phone" required type="tel" placeholder="+91 98765 43210"></div><div class="field"><label for="email">Email address (optional)</label><input id="email" name="email" type="email" placeholder="you@example.com"></div><div class="field"><label for="business">Business / brand name (optional)</label><input id="business" name="business" placeholder="Your business name"></div><div class="field full"><label for="selectedPackage">Selected package</label><select id="selectedPackage"><option value="No package selected">No package selected / Custom project</option><option value="Starter Website - ₹1,999">Starter Website — ₹1,999</option><option value="Business Website - ₹4,999">Business Website — ₹4,999</option><option value="Online Store - ₹7,999+">Online Store — ₹7,999+</option></select><p class="hint">Choose a package here or from the home page. Once selected, its included features and budget are locked.</p></div></div>
 <div id="packageDetailsPanel" class="package-details" style="display:none;margin:16px 0;padding:16px;border:1px solid rgba(116,240,195,.25);border-radius:14px;background:rgba(116,240,195,.04)"><div style="font:700 13px Sora;color:var(--mint);margin-bottom:8px">Included in your selected package</div><div id="packageDetailsContent" style="font-size:12px;color:#c5cfdd;line-height:1.8"></div></div>
 <div class="divider"></div><div class="section-head"><div class="number">02</div><div><h2>What kind of website?</h2><p>Choose a category or write your own.</p></div></div>
 <div class="categories" id="categoryList">
@@ -41,7 +41,10 @@
 <script>
 const SUPABASE_URL='https://sgxcabslhxpdimpdlaom.supabase.co';
 const SUPABASE_KEY='sb_publishable_zMYx5FrjlDXfo6zoeCk98Q_MnxsGmWB';
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+// Keep the enquiry form usable even if the Supabase CDN is temporarily unavailable.
+const db = (window.supabase && typeof window.supabase.createClient === 'function')
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+  : null;
 let WHATSAPP='918489446567',UPI='8489446567@fam',PAYEE='JR MAX Web Services';
 let packageCatalog={};
 const packageSelect=document.getElementById('selectedPackage');
@@ -63,7 +66,8 @@ function renderPackageOptions(packages){
  const currentParam=packageParam;
  packageCatalog={};
  packageSelect.innerHTML='<option value="No package selected">No package selected / Custom project</option>';
- (packages||defaultPackages).forEach((p,i)=>{
+ const availablePackages = Array.isArray(packages) && packages.length ? packages : defaultPackages;
+ availablePackages.forEach((p,i)=>{
   const name=p.name||('Package '+(i+1));
   packageCatalog[name]={title:packagePriceText(p),items:Array.isArray(p.items)?p.items:[],price:Number(p.price||0)};
   const opt=document.createElement('option');opt.value=name;opt.textContent=name+' — ₹'+Number(p.price||0).toLocaleString('en-IN');packageSelect.appendChild(opt);
@@ -77,12 +81,36 @@ function syncPackage(){
  const pkg=packageCatalog[packageSelect.value];
  if(pkg){
   packagePanel.style.display='block';
+  // A selected package is the source of truth: preselect its matching features and lock them.
+  const packageFeatureMap = {
+   'starter': ['Modern responsive design','Home / About / Services pages','WhatsApp integration','SEO setup'],
+   'business': ['Modern responsive design','Home / About / Services pages','Contact form','WhatsApp integration','SEO setup','Gallery / portfolio'],
+   'online': ['Modern responsive design','Online store / product listing','WhatsApp integration','SEO setup']
+  };
+  const lowerName = packageSelect.value.toLowerCase();
+  const preset = lowerName.includes('starter') ? packageFeatureMap.starter :
+                 lowerName.includes('business') ? packageFeatureMap.business :
+                 lowerName.includes('store') ? packageFeatureMap.online : [];
+  document.querySelectorAll('input[name="features"]').forEach(input => {
+   input.checked = preset.includes(input.value);
+   input.disabled = true;
+  });
+  packageSelect.disabled = true;
+  packageSelect.title = 'Package locked after selection.';
+  const packageHint = packageSelect.parentElement.querySelector('.hint');
+  if (packageHint) packageHint.textContent = 'Selected package is locked. Its included features are pre-filled and cannot be changed.';
+
   packageContent.innerHTML='<strong>'+pkg.title.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</strong><ul style="margin:8px 0 0;padding-left:18px">'+pkg.items.map(x=>'<li>'+String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</li>').join('')+'</ul>';
   const budget='₹'+Number(pkg.price||0).toLocaleString('en-IN')+' — '+packageSelect.value;
   let option=[...budgetSelect.options].find(o=>o.value===budget);if(!option){option=document.createElement('option');option.value=budget;option.textContent=budget;budgetSelect.appendChild(option)}
   budgetSelect.value=budget;budgetSelect.disabled=true;budgetSelect.title='Budget is fixed to the selected package.';
   if(!detailsField.dataset.customEdited||!detailsField.value.trim())detailsField.value='Selected package: '+pkg.title+'\nIncluded package details:\n- '+pkg.items.join('\n- ');
  }else{
+  document.querySelectorAll('input[name="features"]').forEach(input => { input.disabled = false; });
+  packageSelect.disabled = false;
+  packageSelect.title = 'Choose a package to lock its included features.';
+  const packageHint = packageSelect.parentElement.querySelector('.hint');
+  if (packageHint) packageHint.textContent = 'Choose a package here or select one from the home page. Once selected, the package and included features will be locked.';
   packagePanel.style.display='none';packageContent.innerHTML='';budgetSelect.disabled=false;budgetSelect.title='Choose your estimated budget';
   if([...budgetSelect.options].some(o=>o.value===budgetSelect.value&&o.value.startsWith('₹')&&o.value.includes(' — ')))budgetSelect.value='Not decided';
  }
@@ -96,37 +124,105 @@ const categoryRadios=[...document.querySelectorAll('input[name="category"]')],cu
 categoryRadios.forEach(r=>r.addEventListener('change',()=>{const show=r.value==='Other / Custom'&&r.checked;customField.classList.toggle('show',show);customInput.required=show}));
 async function loadPublicSettings(){
  renderPackageOptions(defaultPackages);
- try{const {data,error}=await db.from('jrmax_settings').select('value').eq('id','main').maybeSingle();if(error)throw error;if(data?.value){setBusinessSettings(data.value);renderPackageOptions(data.value.packages||defaultPackages)}}
- catch(err){console.error('Could not load live JR MAX settings:',err.message);showToast('Using default packages — live settings unavailable')}
+ try {
+  if (!db) throw new Error('Supabase library did not load');
+  const {data,error} = await db.from('jrmax_settings').select('value').eq('id','main').maybeSingle();
+  if (error) throw error;
+  if (data?.value) {
+   setBusinessSettings(data.value);
+   renderPackageOptions(data.value.packages || defaultPackages);
+  }
+ } catch (err) {
+  console.error('Could not load live JR MAX settings:', err.message);
+  showToast('Using default packages — live settings unavailable');
+ }
  updateUPI();
 }
 loadPublicSettings();
-document.getElementById('projectForm').addEventListener('submit',async e=>{
+document.getElementById('projectForm').addEventListener('submit', async e => {
  e.preventDefault();
- const categoryBase=document.querySelector('input[name="category"]:checked')?.value||'Not selected';
- const category=categoryBase==='Other / Custom'?categoryBase+' — '+customInput.value.trim():categoryBase;
- const features=[...document.querySelectorAll('input[name="features"]:checked')].map(x=>x.value);
- const payment=document.querySelector('input[name="payment"]:checked')?.value||'Not selected';
- const pkg=packageCatalog[packageSelect.value];
- const customerName=document.getElementById('customerName').value.trim();
- const phone=document.getElementById('phone').value.trim();
- const email=document.getElementById('email').value.trim();
- const business=document.getElementById('business').value.trim();
- const pages=document.getElementById('pages').value;
- const reference=document.getElementById('reference').value.trim();
- const budget=budgetSelect.value;
- const timeline=document.getElementById('timeline').value;
- const amount=document.getElementById('advance').value||'Not specified';
- const description=detailsField.value+'\n\nApproximate pages: '+pages+'\nReference: '+(reference||'None')+'\nAdvance amount (if applicable): ₹'+amount;
- const receiptCode='JR-'+Date.now().toString().slice(-9);
- const receipt={receipt_code:receiptCode,customer_name:customerName,phone,email,business,package_name:packageSelect.value,category,budget,timeline,status:'New enquiry',payment,package_details:pkg?pkg.items:[],features,description};
- const waMessage=`*NEW WEBSITE PROJECT ENQUIRY — ${PAYEE}*\n\n*Customer details*\nName: ${customerName}\nPhone/WhatsApp: ${phone}\nEmail: ${email||'Not provided'}\nBusiness/Brand: ${business||'Not provided'}\nSelected package: ${packageSelect.value}\n\n*Website category:* ${category}\n*Approx pages:* ${pages}\n*Reference:* ${reference||'None'}\n*Requested features:*\n${features.length?features.map(f=>'• '+f).join('\n'):'No features selected'}\n\n*Budget:* ${budget}\n*Timeline:* ${timeline}\n\n*Project description:*\n${description}\n\n*Payment preference:* ${payment}\n*Payment amount (if applicable):* ₹${amount}`;
- const waUrl='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(waMessage);
- const waWindow=window.open('about:blank','_blank');
- const {error}=await db.from('jrmax_receipts').insert(receipt);
- if(error){if(waWindow)waWindow.close();alert('Your enquiry could not be saved to the admin dashboard: '+error.message+'\nPlease try again or contact us on WhatsApp.');return}
- if(waWindow)waWindow.location.href=waUrl;else location.href=waUrl;
- showToast('Enquiry saved. Opening WhatsApp…');
+
+ const form = e.currentTarget;
+ if (!form.reportValidity()) return;
+
+ const submitButton = form.querySelector('button[type="submit"]');
+ if (submitButton.disabled) return;
+ submitButton.disabled = true;
+ const originalButtonText = submitButton.textContent;
+ submitButton.textContent = 'Preparing your enquiry…';
+
+ // Open the tab directly inside the submit gesture so popup blockers are less likely
+ // to block WhatsApp while the optional database save is in progress.
+ const waWindow = window.open('about:blank', '_blank');
+
+ try {
+  const categoryBase = document.querySelector('input[name="category"]:checked')?.value || 'Not selected';
+  const category = categoryBase === 'Other / Custom'
+    ? categoryBase + ' — ' + customInput.value.trim()
+    : categoryBase;
+  const features = [...document.querySelectorAll('input[name="features"]:checked')].map(x => x.value);
+  const payment = document.querySelector('input[name="payment"]:checked')?.value || 'Not selected';
+  const pkg = packageCatalog[packageSelect.value];
+  const customerName = document.getElementById('customerName').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const business = document.getElementById('business').value.trim();
+  const pages = document.getElementById('pages').value;
+  const reference = document.getElementById('reference').value.trim();
+  const budget = budgetSelect.value;
+  const timeline = document.getElementById('timeline').value;
+  const amount = document.getElementById('advance').value || 'Not specified';
+  const description = detailsField.value + '\n\nApproximate pages: ' + pages +
+    '\nReference: ' + (reference || 'None') +
+    '\nAdvance amount (if applicable): ₹' + amount;
+
+  const receiptCode = 'JR-' + Date.now().toString().slice(-9);
+  const receipt = {
+   receipt_code: receiptCode,
+   customer_name: customerName,
+   phone, email, business,
+   package_name: packageSelect.value,
+   category, budget, timeline,
+   status: 'New enquiry',
+   payment,
+   package_details: pkg ? pkg.items : [],
+   features,
+   description
+  };
+
+  const waMessage = `*NEW WEBSITE PROJECT ENQUIRY — ${PAYEE}*\n\n*Enquiry ID:* ${receiptCode}\n\n*Customer details*\nName: ${customerName}\nPhone/WhatsApp: ${phone}\nEmail: ${email || 'Not provided'}\nBusiness/Brand: ${business || 'Not provided'}\nSelected package: ${packageSelect.value}\n\n*Website category:* ${category}\n*Approx pages:* ${pages}\n*Reference:* ${reference || 'None'}\n*Requested features:*\n${features.length ? features.map(f => '• ' + f).join('\n') : 'No features selected'}\n\n*Budget:* ${budget}\n*Timeline:* ${timeline}\n\n*Project description:*\n${description}\n\n*Payment preference:* ${payment}\n*Payment amount (if applicable):* ₹${amount}`;
+  const waUrl = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(waMessage);
+
+  // WhatsApp is the primary enquiry hand-off. A database/RLS/network issue must
+  // not discard the customer's enquiry or prevent them from contacting you.
+  let saved = false;
+  let saveError = 'Supabase client unavailable';
+  if (db) {
+   const result = await db.from('jrmax_receipts').insert(receipt);
+   saved = !result.error;
+   if (result.error) saveError = result.error.message;
+  }
+
+  if (waWindow) {
+   waWindow.location.href = waUrl;
+  } else {
+   window.location.href = waUrl;
+  }
+
+  if (saved) {
+   showToast('Enquiry saved to Admin → Enquiries & receipts. Opening WhatsApp…');
+  } else {
+   console.error('Enquiry was sent to WhatsApp but not saved to the admin dashboard:', saveError);
+   showToast('Admin save failed. Check Supabase table permissions and browser console.');
+  }
+ } catch (err) {
+  console.error('Project enquiry error:', err);
+  if (waWindow && !waWindow.closed) waWindow.close();
+  alert('Something went wrong while preparing your enquiry. Please try again. If the issue continues, contact JR MAX on WhatsApp.');
+ } finally {
+  submitButton.disabled = false;
+  submitButton.textContent = originalButtonText;
+ }
 });
 document.getElementById('year').textContent=new Date().getFullYear();
 </script></body></html>
