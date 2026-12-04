@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JR MAX Web Services | Premium Digital Solutions</title>
+<meta name="description" content="JR MAX Web Services creates premium, modern and responsive websites for businesses, brands and creators.">
+<meta name="theme-color" content="#03040a">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap');
+:root{--bg:#080b13;--surface:#101725;--surface2:#151e2e;--accent:#74f0c3;--accent2:#9a8cff;--white:#f4f7fb;--muted:#9ba8bb;--border:rgba(157,177,211,.15);--green:#173b32;--ink:#080b13}
+*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:88px}body{background:var(--bg);color:var(--white);font-family:Manrope,sans-serif;overflow-x:hidden;line-height:1.6}body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 80% 0%,rgba(116,240,195,.08),transparent 35%),radial-gradient(ellipse at 0% 60%,rgba(154,140,255,.055),transparent 40%)}a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}button{cursor:pointer}.container{width:min(1180px,91%);margin:auto}.gold{color:var(--accent)}.section{padding:100px 0;position:relative}.section-title{font-family:Sora,sans-serif;font-size:clamp(32px,4.7vw,57px);font-weight:600;line-height:1.14;letter-spacing:-2px}.section-sub{color:var(--muted);max-width:690px;margin-top:16px;line-height:1.85}.tag{display:inline-flex;align-items:center;gap:9px;color:var(--accent);text-transform:uppercase;font-size:11px;font-weight:800;letter-spacing:2.4px;margin-bottom:18px}.tag:before{content:"";width:22px;height:1px;background:var(--accent)}
+.gold-btn,.outline-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 23px;border-radius:100px;font-size:14px;font-weight:800;transition:transform .25s,box-shadow .25s,background .25s,border .25s}.gold-btn{border:1px solid var(--accent);background:var(--accent);color:#07110d;box-shadow:0 0 28px rgba(116,240,195,.14)}.gold-btn:hover{transform:translateY(-3px);box-shadow:0 12px 34px rgba(116,240,195,.24);background:#a2f8d7}.outline-btn{border:1px solid var(--border);background:rgba(255,255,255,.025);color:var(--white)}.outline-btn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-3px)}
+header{position:fixed;top:0;left:0;width:100%;z-index:1000;background:rgba(8,11,19,.78);backdrop-filter:blur(22px);border-bottom:1px solid rgba(157,177,211,.1)}.nav{min-height:78px;display:flex;align-items:center;justify-content:space-between}.logo{display:flex;align-items:center;gap:10px;font-family:Sora,sans-serif;font-size:19px;font-weight:800;letter-spacing:.2px}.logo img{width:40px;height:40px;object-fit:contain}.logo-text>span{color:var(--accent)}.logo small{display:block;font-family:Manrope,sans-serif;font-size:8px;letter-spacing:3px;color:var(--muted);font-weight:700;margin-top:-1px}.navlinks{display:flex;align-items:center;gap:27px}.navlinks a{color:#bac4d2;font-size:13px;font-weight:700;transition:.2s}.navlinks a:hover{color:var(--accent)}.navlinks .nav-cta{border:1px solid rgba(116,240,195,.4);padding:10px 17px;color:var(--accent);border-radius:100px;background:rgba(116,240,195,.06)}.menu-btn{display:none;color:white;background:transparent;border:1px solid var(--border);width:42px;height:42px;border-radius:12px;font-size:20px}
+.hero{min-height:100vh;padding:140px 0 75px;position:relative;display:flex;align-items:center;overflow:hidden}.hero:before{content:"";position:absolute;width:650px;height:650px;top:-130px;right:-220px;background:radial-gradient(circle,rgba(116,240,195,.12),rgba(154,140,255,.07) 35%,transparent 70%);pointer-events:none;animation:orb 9s ease-in-out infinite alternate}.hero:after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:58px 58px;mask-image:linear-gradient(to bottom,black,transparent 80%)}.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:54px;align-items:center;position:relative;z-index:1}.hero h1{font-family:Sora,sans-serif;font-size:clamp(43px,6.4vw,78px);line-height:1.08;font-weight:700;letter-spacing:-3.7px}.hero h1 em{font-style:normal;color:var(--accent);text-shadow:0 0 38px rgba(116,240,195,.12)}.hero-desc{color:var(--muted);font-size:15px;line-height:1.9;margin:23px 0 28px;max-width:550px}.hero-buttons{display:flex;flex-wrap:wrap;gap:12px}.hero-note{display:flex;align-items:center;gap:10px;margin-top:27px;font-size:12px;color:#aab7c7}.dot{width:8px;height:8px;background:var(--accent);border-radius:50%;box-shadow:0 0 12px var(--accent);animation:pulse 2s infinite}.hero-visual{position:relative;perspective:1200px}.browser{border:1px solid rgba(173,194,224,.22);border-radius:20px;background:#101827;overflow:hidden;box-shadow:0 28px 90px rgba(0,0,0,.48),0 0 70px rgba(116,240,195,.06);transform:rotateY(-7deg) rotateX(3deg);animation:float 6s ease-in-out infinite}.browser-top{height:44px;background:#151e2d;display:flex;align-items:center;gap:7px;padding:0 15px;border-bottom:1px solid var(--border)}.browser-dot{width:8px;height:8px;border-radius:50%;background:#ff6f83}.browser-dot:nth-child(2){background:#f4ca67}.browser-dot:nth-child(3){background:var(--accent)}.browser-body{padding:30px 28px 24px;background:radial-gradient(circle at 90% 15%,rgba(154,140,255,.13),transparent 40%),linear-gradient(145deg,#101827,#0b111d)}.mock-nav{display:flex;justify-content:space-between;align-items:center;font-size:9px;color:#b6c4d8;letter-spacing:1px}.mock-nav strong{color:var(--accent);font-size:11px}.mock-title{font-family:Sora,sans-serif;font-size:clamp(26px,3vw,42px);font-weight:700;line-height:1.15;margin:38px 0 12px;letter-spacing:-1.5px}.mock-title span{color:var(--accent)}.mock-text{font-size:11px;color:var(--muted);max-width:270px}.mock-btn{display:inline-block;margin-top:20px;background:var(--accent);color:#08110d;font-weight:800;font-size:9px;letter-spacing:1px;padding:11px 15px;border-radius:5px}.mock-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:30px}.mock-card{padding:13px 10px;border:1px solid rgba(116,240,195,.15);border-radius:10px;background:rgba(116,240,195,.035)}.mock-card strong{font-size:11px;color:var(--accent)}.mock-card p{font-size:9px;color:#9daabd;margin-top:3px}.floating{position:absolute;right:-18px;bottom:22px;background:#192437;border:1px solid rgba(116,240,195,.28);border-radius:14px;padding:15px 18px;box-shadow:0 16px 40px rgba(0,0,0,.4);animation:float 5s ease-in-out infinite reverse}.floating strong{display:block;color:var(--accent);font-size:10px;letter-spacing:1px}.floating small{display:block;color:#a8b5c8;font-size:10px;margin-top:4px}
+.stats{padding:27px 0;border-block:1px solid var(--border);background:rgba(255,255,255,.018)}.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}.stat{text-align:center}.stat h3{font-family:Sora,sans-serif;font-size:23px;color:var(--accent)}.stat p{font-size:12px;color:var(--muted);margin-top:3px}.section-title,.section-sub,.tag{position:relative}.services-grid,.pricing-grid,.portfolio-grid,.process-grid,.why-grid{display:grid;gap:18px}.services-grid{grid-template-columns:repeat(3,1fr);margin-top:42px}.service-card,.price-card,.portfolio-card,.process-card,.why-item,.about-panel,.contact-form,.upi-card,.faq-item{border:1px solid var(--border);background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.012));border-radius:18px;transition:transform .3s,border-color .3s,box-shadow .3s}.service-card{padding:25px}.service-card:hover,.portfolio-card:hover,.process-card:hover,.why-item:hover,.about-panel:hover{transform:translateY(-6px);border-color:rgba(116,240,195,.36);box-shadow:0 18px 45px rgba(0,0,0,.24)}.service-icon{width:48px;height:48px;display:grid;place-items:center;background:rgba(116,240,195,.08);border:1px solid rgba(116,240,195,.18);border-radius:14px;font-size:23px;margin-bottom:17px}.service-card h3{font-family:Sora,sans-serif;font-size:18px;margin-bottom:9px}.service-card p{color:var(--muted);font-size:13px;line-height:1.8}.pricing-grid{grid-template-columns:repeat(3,1fr);margin-top:40px}.price-card{padding:28px;position:relative;overflow:hidden}.price-card.featured{border-color:rgba(116,240,195,.48);background:linear-gradient(155deg,rgba(116,240,195,.08),rgba(154,140,255,.045),rgba(255,255,255,.015));box-shadow:0 15px 50px rgba(116,240,195,.05)}.popular{position:absolute;top:17px;right:17px;font-size:9px;letter-spacing:1px;color:#06120c;background:var(--accent);padding:6px 9px;border-radius:100px;font-weight:900}.type{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent);font-weight:800}.price{font-family:Sora,sans-serif;font-size:36px;letter-spacing:-1px;margin:14px 0 6px}.desc{font-size:12px;color:var(--muted);margin-bottom:20px}.price-card ul{list-style:none;margin:0 0 23px}.price-card li{color:#c3cbd8;font-size:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05)}.price-card li:before{content:"✓";color:var(--accent);margin-right:9px;font-weight:900}.price-card .gold-btn,.price-card .outline-btn{width:100%}.portfolio-grid{grid-template-columns:repeat(2,1fr);margin-top:40px}.portfolio-card{overflow:hidden}.portfolio-preview{min-height:220px;display:grid;place-items:center;padding:24px;overflow:hidden;background:linear-gradient(135deg,#172235,#0b111c)}.preview-education{background:linear-gradient(135deg,#162b42,#10202d)}.preview-fashion{background:linear-gradient(135deg,#392332,#17101a)}.preview-food{background:linear-gradient(135deg,#40291d,#1a1410)}.preview-tech{background:linear-gradient(135deg,#1e2140,#111629)}.preview-inner{width:100%;max-width:300px;text-align:center;padding:20px;border:1px solid rgba(255,255,255,.16);background:rgba(8,11,19,.42);border-radius:12px;backdrop-filter:blur(5px)}.preview-inner h3{font-family:Sora,sans-serif;font-size:22px;margin-bottom:5px}.preview-inner p{font-size:10px;color:#bac7d8}.portfolio-info{padding:20px 22px}.portfolio-info h3{font-family:Sora,sans-serif;font-size:17px}.portfolio-info p{font-size:12px;color:var(--muted);margin-top:6px}.process-grid{grid-template-columns:repeat(4,1fr);margin-top:38px}.process-card{padding:22px}.number{font-family:Sora,sans-serif;color:var(--accent);font-size:26px;font-weight:800}.process-card h3{font-size:15px;margin:8px 0}.process-card p{font-size:12px;color:var(--muted);line-height:1.8}.why-grid{grid-template-columns:repeat(2,1fr);margin-top:35px}.why-item{padding:23px;display:flex;gap:15px}.why-item strong{display:block;font-size:14px}.why-item p{font-size:12px;color:var(--muted);margin-top:4px}.about-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:45px;align-items:center}.about-panel{padding:34px;display:flex;align-items:center;justify-content:center;min-height:300px;background:radial-gradient(circle,rgba(116,240,195,.09),transparent 60%),var(--surface)}.about-logo-wrap{text-align:center}.about-logo{width:140px;height:140px;object-fit:contain;filter:drop-shadow(0 0 20px rgba(116,240,195,.13))}.about-text p{color:var(--muted);font-size:14px;line-height:1.9;margin-top:16px}.faq-list{max-width:850px;margin-top:38px}.faq-item{padding:20px 22px;margin-bottom:12px}.faq-item summary{font-weight:800;font-size:14px;cursor:pointer;list-style:none}.faq-item summary::-webkit-details-marker{display:none}.faq-item summary:after{content:"+";float:right;color:var(--accent);font-size:20px}.faq-item[open] summary:after{content:"−"}.faq-item p{font-size:13px;color:var(--muted);line-height:1.8;margin-top:12px}.cta-section{padding:76px 0;background:linear-gradient(115deg,rgba(116,240,195,.1),rgba(154,140,255,.09));border-block:1px solid rgba(116,240,195,.12);position:relative;overflow:hidden}.cta-content{text-align:center}.cta-content h2{font-family:Sora,sans-serif;font-size:clamp(30px,4vw,48px);letter-spacing:-1.7px}.cta-content p{color:var(--muted);max-width:650px;margin:13px auto 25px;font-size:14px}.contact-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:24px;margin-top:40px}.contact-info,.contact-form{padding:28px}.contact-info h3{font-family:Sora,sans-serif;font-size:22px;margin-bottom:13px}.contact-info p{font-size:13px;color:var(--muted);line-height:1.8}.contact-link{display:block;margin-top:17px;padding:14px;border:1px solid var(--border);border-radius:12px;font-size:13px;color:#c8d3e2;transition:.2s}.contact-link:hover{border-color:var(--accent);color:var(--accent)}.form-group{margin-bottom:16px}.form-group label{display:block;font-size:11px;color:#b5c1d0;font-weight:800;margin-bottom:7px}.form-group input,.form-group textarea,.form-group select{width:100%;padding:13px 14px;border-radius:10px;border:1px solid rgba(157,177,211,.2);background:#0a101a;color:white;outline:none;font-size:13px}.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(116,240,195,.08)}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.contact-form button{width:100%}.upi-card{padding:25px;max-width:540px;margin-top:30px}.upi-icon{font-size:25px;color:var(--accent)}.upi-label{font-size:11px;color:var(--muted);letter-spacing:1px;margin-top:10px}.upi-id{font-family:Sora,sans-serif;font-size:18px;margin:8px 0 15px}.upi-actions{display:flex;gap:10px;flex-wrap:wrap}.upi-note,.upi-feedback{font-size:11px;color:var(--muted);margin-top:12px}.footer-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:30px;padding:50px 0}.footer-brand p{font-size:12px;color:var(--muted);max-width:300px;margin-top:14px}.footer-grid h4{font-size:12px;letter-spacing:1px;margin-bottom:13px}.footer-grid a{display:block;font-size:12px;color:var(--muted);margin:9px 0}.footer-grid a:hover{color:var(--accent)}footer{border-top:1px solid var(--border)}.footer-bottom{padding:17px 0;border-top:1px solid var(--border);font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:12px}.whatsapp-float{position:fixed;right:22px;bottom:22px;z-index:999;width:56px;height:56px;border-radius:50%;background:#20c878;color:#fff;display:grid;place-items:center;box-shadow:0 8px 25px rgba(32,200,120,.25);animation:whPulse 2.8s infinite}.whatsapp-float svg{width:28px;height:28px}.reveal{opacity:0;transform:translateY(24px);transition:opacity .75s ease,transform .75s cubic-bezier(.2,.7,.2,1)}.reveal.visible{opacity:1;transform:translateY(0)}
+@keyframes orb{from{transform:translate(0,0) scale(1)}to{transform:translate(-40px,35px) scale(1.12)}}@keyframes float{0%,100%{transform:translateY(0) rotateY(-7deg) rotateX(3deg)}50%{transform:translateY(-12px) rotateY(-4deg) rotateX(1deg)}}@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}@keyframes whPulse{0%,100%{box-shadow:0 8px 25px rgba(32,200,120,.25)}50%{box-shadow:0 8px 32px rgba(32,200,120,.55),0 0 0 9px rgba(32,200,120,.07)}}
+@media(max-width:980px){.navlinks{gap:17px}.navlinks a{font-size:12px}.hero-grid{gap:35px}.services-grid{grid-template-columns:repeat(2,1fr)}.pricing-grid{grid-template-columns:repeat(2,1fr)}.pricing-grid .price-card:last-child{grid-column:1/-1;max-width:520px;width:100%;margin:auto}.process-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.section{padding:72px 0}.nav{min-height:70px}.menu-btn{display:block}.navlinks{display:none;position:absolute;top:70px;left:0;right:0;background:rgba(8,11,19,.97);backdrop-filter:blur(20px);padding:18px 5% 24px;border-bottom:1px solid var(--border);flex-direction:column;align-items:stretch;gap:5px}.navlinks.open{display:flex}.navlinks a{padding:13px 10px;font-size:14px}.navlinks .nav-cta{text-align:center;margin-top:8px}.hero{padding:118px 0 65px;min-height:auto}.hero-grid{grid-template-columns:1fr;gap:45px}.hero h1{font-size:clamp(42px,11vw,66px);letter-spacing:-2.8px}.hero-desc{font-size:14px}.hero-visual{max-width:550px;margin:auto;width:100%}.browser{transform:none;animation:floatMobile 6s ease-in-out infinite}.browser-body{padding:25px 20px}.mock-title{margin-top:30px}.floating{right:5px;bottom:-15px;padding:12px 15px}.stats-grid{grid-template-columns:repeat(2,1fr);row-gap:22px}.services-grid,.pricing-grid,.portfolio-grid{grid-template-columns:1fr}.pricing-grid .price-card:last-child{grid-column:auto;max-width:none}.about-grid{grid-template-columns:1fr;gap:25px}.about-panel{min-height:220px}.contact-grid{grid-template-columns:1fr}.why-grid{grid-template-columns:1fr}.footer-grid{grid-template-columns:1fr 1fr;gap:25px;padding:38px 0}.footer-brand{grid-column:1/-1}.footer-bottom{flex-direction:column;text-align:center}.section-title{letter-spacing:-1.4px}.portfolio-preview{min-height:190px}.cta-section{padding:58px 0}}
+@keyframes floatMobile{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media(max-width:480px){.container{width:90%}.hero-buttons{flex-direction:column;align-items:stretch}.hero-buttons a{width:100%}.services-grid,.process-grid{grid-template-columns:1fr}.form-row{grid-template-columns:1fr;gap:0}.footer-grid{grid-template-columns:1fr}.footer-brand{grid-column:auto}.mock-bottom{gap:6px}.mock-card{padding:10px 7px}.mock-card strong{font-size:10px}.floating{right:0}.logo{font-size:17px}.logo img{width:34px;height:34px}.section{padding:64px 0}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+<header>
+  <div class="container nav">
+    <a href="#home" class="logo" aria-label="JR MAX Web Services Home">
+      <img src="assets/Neon JR MAX Web Services Logo.png" alt="JR MAX Web Services logo">
+      <span class="logo-text">JR <span>MAX</span><small>WEB SERVICES</small></span>
+    </a>
+    <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    <nav class="navlinks" id="navlinks">
+      <a href="#home">Home</a>
+      <a href="#services">Services</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#payment">Payment</a>
+      <a href="#portfolio">Portfolio</a>
+      <a href="#about">About</a>
+      <a href="Project.html" class="nav-cta">Start Your Project ↗</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="container hero-grid">
+    <div class="reveal">
+      <div class="tag">Independent Digital Studio</div>
+      <h1 id="heroHeading">We Build<br>Websites That<br><em>Build Businesses.</em></h1>
+      <p class="hero-desc" id="heroDescription">
+        Transform your ideas into powerful digital experiences.
+        We create modern, responsive and professional websites
+        designed to help your business grow.
+      </p>
+      <div class="hero-buttons">
+        <a href="#pricing" class="gold-btn">Explore Services ↗</a>
+        <a href="#portfolio" class="outline-btn">View Our Work</a>
+      </div>
+      <div class="hero-note">
+        <span class="dot"></span>
+        <span>Available for new projects</span>
+      </div>
+    </div>
+
+    <div class="hero-visual reveal">
+      <div class="browser">
+        <div class="browser-top">
+          <span class="browser-dot"></span>
+          <span class="browser-dot"></span>
+          <span class="browser-dot"></span>
+        </div>
+        <div class="browser-body">
+          <div class="mock-nav">
+            <strong>JR MAX WEB SERVICES</strong>
+            <span>DESIGN · DEVELOPMENT</span>
+          </div>
+          <div class="mock-title">Digital Ideas.<br><span>Real Impact.</span></div>
+          <p class="mock-text">Beautiful digital experiences built for modern businesses.</p>
+          <div class="mock-btn">START YOUR PROJECT</div>
+          <div class="mock-bottom">
+            <div class="mock-card"><strong>Design</strong><p>Modern UI</p></div>
+            <div class="mock-card"><strong>Build</strong><p>Responsive</p></div>
+            <div class="mock-card"><strong>Grow</strong><p>Business</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="floating">
+        <strong>✦ DIGITAL EXCELLENCE</strong>
+        <small>Designed with purpose.</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats">
+  <div class="container stats-grid">
+    <div class="stat"><h3>100%</h3><p>Responsive Design</p></div>
+    <div class="stat"><h3>24/7</h3><p>Your Website Online</p></div>
+    <div class="stat"><h3>Custom</h3><p>Built Around Your Brand</p></div>
+    <div class="stat"><h3>Modern</h3><p>Digital Solutions</p></div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="section" id="services">
+  <div class="container">
+    <div class="tag reveal">What We Do</div>
+    <h2 class="section-title reveal">Digital solutions<br>for <span class="gold">every ambition.</span></h2>
+    <p class="section-sub reveal">
+      From your first online presence to a complete e-commerce
+      experience, we help bring your business to the digital world.
+    </p>
+
+    <div class="services-grid">
+      <article class="service-card reveal">
+        <div class="service-icon">✦</div>
+        <h3>Website Design</h3>
+        <p>Beautiful, professional designs that create a strong first impression.</p>
+        <ul>
+          <li>Modern UI design</li>
+          <li>Mobile-first layouts</li>
+          <li>Custom branding</li>
+        </ul>
+      </article>
+
+      <article class="service-card reveal">
+        <div class="service-icon">⌘</div>
+        <h3>Website Development</h3>
+        <p>Fast, functional and responsive websites tailored to your business.</p>
+        <ul>
+          <li>HTML, CSS & JavaScript</li>
+          <li>Responsive functionality</li>
+          <li>SEO-ready structure</li>
+        </ul>
+      </article>
+
+      <article class="service-card reveal">
+        <div class="service-icon">🛍</div>
+        <h3>E-Commerce</h3>
+        <p>Showcase and sell your products through a digital storefront.</p>
+        <ul>
+          <li>Product catalogues</li>
+          <li>Shopping cart</li>
+          <li>Order management options</li>
+        </ul>
+      </article>
+
+      <article class="service-card reveal">
+        <div class="service-icon">📱</div>
+        <h3>Mobile-Friendly Websites</h3>
+        <p>Websites that look great and work smoothly on phones and tablets.</p>
+        <ul>
+          <li>Mobile optimization</li>
+          <li>Responsive navigation</li>
+          <li>Touch-friendly layouts</li>
+        </ul>
+      </article>
+
+      <article class="service-card reveal">
+        <div class="service-icon">⚙</div>
+        <h3>Website Maintenance</h3>
+        <p>Keep your website updated, maintained and functioning properly.</p>
+        <ul>
+          <li>Content updates</li>
+          <li>Minor bug fixes</li>
+          <li>Basic technical support</li>
+        </ul>
+      </article>
+
+      <article class="service-card reveal">
+        <div class="service-icon">🚀</div>
+        <h3>Business Growth Tools</h3>
+        <p>Useful website features that help your business connect with customers.</p>
+        <ul>
+          <li>WhatsApp integration</li>
+          <li>Contact forms</li>
+          <li>Google Maps integration</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section" id="pricing" style="background:#0d0d0d">
+  <div class="container">
+    <div class="tag reveal">Transparent Pricing</div>
+    <h2 class="section-title reveal">Choose your<br><span class="gold">digital package.</span></h2>
+    <p class="section-sub reveal">
+      Affordable website packages for businesses at every stage.
+      Need something different? Request a custom quote.
+    </p>
+
+    <div class="pricing-grid">
+
+      <article class="price-card reveal">
+        <h3>Starter</h3>
+        <p class="desc">Perfect for individuals and small businesses starting online.</p>
+        <div class="price">₹<span id="starterPrice">1,999</span> <small>/ starting</small></div>
+        <ul>
+          <li>Single-page website</li>
+          <li>Mobile responsive</li>
+          <li>About & contact sections</li>
+          <li>WhatsApp contact button</li>
+          <li>Basic SEO setup</li>
+          <li>1 revision round</li>
+        </ul>
+        <a class="outline-btn" href="Project.html?package=Starter" data-package="Starter Website">Choose Starter</a>
+      </article>
+
+      <article class="price-card featured reveal">
+        <div class="popular">POPULAR</div>
+        <h3>Business</h3>
+        <p class="desc">A professional digital presence for growing businesses.</p>
+        <div class="price">₹<span id="businessPrice">4,999</span> <small>/ starting</small></div>
+        <ul>
+          <li>Up to 5 sections/pages as agreed</li>
+          <li>Responsive premium design</li>
+          <li>Services & portfolio</li>
+          <li>WhatsApp integration</li>
+          <li>Contact form</li>
+          <li>Basic SEO setup</li>
+          <li>2 revision rounds</li>
+        </ul>
+        <a class="gold-btn" href="Project.html?package=Business" data-package="Business Website">Choose Business</a>
+      </article>
+
+      <article class="price-card reveal">
+        <h3>Online Store</h3>
+        <p class="desc">Start showcasing and accepting online product orders.</p>
+        <div class="price">₹7,999 <small>/ starting</small></div>
+        <ul>
+          <li>Product catalogue</li>
+          <li>Responsive shopping layout</li>
+          <li>Cart functionality</li>
+          <li>Order enquiry system</li>
+          <li>WhatsApp ordering option</li>
+          <li>Basic SEO setup</li>
+          <li>3 revision rounds</li>
+        </ul>
+        <a class="outline-btn" href="Project.html?package=Store" data-package="Online Store">Choose Store</a>
+      </article>
+
+    </div>
+
+    <p style="margin-top:25px;color:#777;font-size:12px;line-height:1.8">
+      Prices are starting estimates. Domain, hosting, paid integrations,
+      payment gateway fees and additional features may cost extra.
+    </p>
+  </div>
+</section>
+
+<!-- UPI PAYMENT -->
+<section class="section" id="payment">
+  <div class="container">
+    <div class="tag reveal">Secure & Simple Payment</div>
+    <h2 class="section-title reveal">Pay for your project<br><span class="gold">with UPI.</span></h2>
+    <p class="section-sub reveal">Use any UPI app to pay JR MAX Web Services. Confirm the final amount with us before making a payment.</p>
+    <div class="upi-card reveal">
+      <div class="upi-icon">₹</div>
+      <div class="upi-label">OUR UPI ID</div>
+      <div class="upi-id" id="upiId">8489446567@fam</div>
+      <div class="upi-actions">
+        <button type="button" class="outline-btn" id="copyUpi">Copy UPI ID</button>
+        <a class="gold-btn" id="payUpiBtn" href="upi://pay?pa=8489446567%40fam&amp;pn=JR%20MAX%20Web%20Services&amp;cu=INR">Pay using UPI ↗</a>
+      </div>
+      <p class="upi-note">Payee: <strong id="paymentRecipient">JR MAX Web Services</strong><br>The UPI button opens a compatible payment app on supported devices. After payment, share your transaction screenshot or UTR number with us on WhatsApp. Please verify the recipient name and amount in your UPI app before approving.</p>
+      <p class="upi-feedback" id="upiFeedback" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+
+<!-- PORTFOLIO -->
+<section class="section" id="portfolio">
+  <div class="container">
+    <div class="tag reveal">Selected Concepts</div>
+    <h2 class="section-title reveal">Designs that make<br><span class="gold">ideas come alive.</span></h2>
+    <p class="section-sub reveal">
+      Explore sample design concepts across different business categories.
+      These are illustrative portfolio demos, not client projects.
+    </p>
+
+    <div class="portfolio-grid">
+
+      <article class="portfolio-card reveal">
+        <div class="portfolio-preview preview-food">
+          <div class="preview-inner">
+            <h3>Homemade<br><span class="gold">with Love.</span></h3>
+            <p>Traditional food. Authentic taste.</p>
+            <span>EXPLORE PRODUCTS</span>
+          </div>
+        </div>
+        <div class="portfolio-info">
+          <div class="type">Food & E-Commerce</div>
+          <h3>Homemade Food Store</h3>
+          <p>A warm online shopping experience for traditional foods, snacks and homemade products.</p>
+        </div>
+      </article>
+
+      <article class="portfolio-card reveal">
+        <div class="portfolio-preview preview-tech">
+          <div class="preview-inner">
+            <h3>Technology.<br><span class="gold">Reimagined.</span></h3>
+            <p>Smart solutions for a smarter future.</p>
+            <span>DISCOVER MORE</span>
+          </div>
+        </div>
+        <div class="portfolio-info">
+          <div class="type">Technology</div>
+          <h3>Tech Company Website</h3>
+          <p>A sleek technology website featuring products, company information and services.</p>
+        </div>
+      </article>
+
+      <article class="portfolio-card reveal">
+        <div class="portfolio-preview preview-fashion">
+          <div class="preview-inner">
+            <h3>Style Your<br><span class="gold">Story.</span></h3>
+            <p>Discover your own style.</p>
+            <span>SHOP COLLECTION</span>
+          </div>
+        </div>
+        <div class="portfolio-info">
+          <div class="type">Fashion</div>
+          <h3>Fashion Store</h3>
+          <p>A stylish product showcase with an elegant layout for clothing and accessories.</p>
+        </div>
+      </article>
+
+      <article class="portfolio-card reveal">
+        <div class="portfolio-preview preview-education">
+          <div class="preview-inner">
+            <h3>Learn.<br><span class="gold">Grow. Achieve.</span></h3>
+            <p>Your journey towards knowledge begins here.</p>
+            <span>START LEARNING</span>
+          </div>
+        </div>
+        <div class="portfolio-info">
+          <div class="type">Education</div>
+          <h3>Education Platform</h3>
+          <p>A clean learning website for coaching centres, courses and educational services.</p>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="section" style="background:#0d0d0d">
+  <div class="container">
+    <div class="tag reveal">How We Work</div>
+    <h2 class="section-title reveal">Simple process.<br><span class="gold">Exceptional results.</span></h2>
+
+    <div class="process-grid">
+      <article class="process-card reveal">
+        <div class="number">01</div>
+        <h3>Discover</h3>
+        <p>Understand your business, goals, audience and website requirements.</p>
+      </article>
+      <article class="process-card reveal">
+        <div class="number">02</div>
+        <h3>Design</h3>
+        <p>Create a custom layout and visual experience for your brand.</p>
+      </article>
+      <article class="process-card reveal">
+        <div class="number">03</div>
+        <h3>Develop</h3>
+        <p>Build your responsive website and test its important functions.</p>
+      </article>
+      <article class="process-card reveal">
+        <div class="number">04</div>
+        <h3>Launch</h3>
+        <p>Publish your website and help you get started online.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="section" id="about">
+  <div class="container about-grid">
+    <div class="about-panel reveal">
+      <div class="about-emblem about-logo-wrap">
+        <img src="assets/Neon JR MAX Web Services Logo.png" alt="JR MAX Web Services — Build, Create, Grow" class="about-logo">
+        <p style="color:#00eaff;font-size:11px;margin-top:14px;letter-spacing:3px">BUILD • CREATE • GROW</p>
+      </div>
+    </div>
+    <div class="about-text reveal">
+      <div class="tag">About JR MAX</div>
+      <h2 class="section-title" id="aboutHeading">We believe every business deserves a <span class="gold">great website.</span></h2>
+      <p id="aboutText1">JR MAX Web Services is a digital web development brand focused on creating modern, user-friendly and affordable websites.</p>
+      <p id="aboutText2">Our goal is to help small businesses, entrepreneurs and creators establish their online presence with websites that look professional and are easy to use.</p>
+
+      <div class="why-grid">
+        <div class="why-item">
+          <strong>Creative Design</strong>
+          <p>Modern and attractive digital experiences.</p>
+        </div>
+        <div class="why-item">
+          <strong>Mobile Friendly</strong>
+          <p>Designed for phones, tablets and desktops.</p>
+        </div>
+        <div class="why-item">
+          <strong>Affordable</strong>
+          <p>Packages for businesses with different budgets.</p>
+        </div>
+        <div class="why-item">
+          <strong>Personal Support</strong>
+          <p>Direct communication during your project.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section" style="background:#0d0d0d">
+  <div class="container">
+    <div class="tag reveal">Frequently Asked Questions</div>
+    <h2 class="section-title reveal">Questions? <span class="gold">Answers.</span></h2>
+
+    <div class="faq-list reveal">
+      <details class="faq-item">
+        <summary>How much does a website cost?</summary>
+        <p>Our starting packages are ₹1,999 for a starter website, ₹4,999 for a business website and ₹7,999 for an online store. Final pricing depends on your requirements.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How long does it take to build a website?</summary>
+        <p>A basic website may take approximately 3–7 working days. Larger projects may take longer depending on the features, content and revisions.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Will my website work on mobile phones?</summary>
+        <p>Yes. We design responsive websites that adapt to mobile phones, tablets and desktop computers.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can I request changes to my website?</summary>
+        <p>Yes. Each package includes a defined number of revision rounds. Additional revisions and major changes may be charged separately.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Do I need to pay for a domain name?</summary>
+        <p>A domain name is generally a separate cost. We can help you choose, register and connect a domain to your website.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can I get an online shopping website?</summary>
+        <p>Yes. We can build a product catalogue, cart, order enquiry system and, if requested, payment gateway integrations subject to additional costs.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How can I start my project?</summary>
+        <p>Use our project enquiry form or contact us on WhatsApp. Tell us about your business, what website you need and your preferred budget.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container cta-content reveal">
+    <div class="tag">Your Digital Journey Starts Here</div>
+    <h2>Ready to build something<br><span class="gold">extraordinary?</span></h2>
+    <p>Let's turn your idea into a professional website.</p>
+    <a href="Project.html" class="gold-btn">Start Your Project ↗</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#home" class="logo" aria-label="JR MAX Web Services Home"><img src="assets/Neon JR MAX Web Services Logo.png" alt="JR MAX logo"><span class="logo-text">JR MAX <span>WEB</span><small>WEB SERVICES</small></span></a>
+        <p>Creating modern digital experiences for businesses, brands and creators.</p>
+      </div>
+
+      <div>
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#portfolio">Portfolio</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Services</h4>
+        <ul>
+          <li><a href="#services">Web Design</a></li>
+          <li><a href="#services">Development</a></li>
+          <li><a href="#services">Online Stores</a></li>
+          <li><a href="#services">Maintenance</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Get Started</h4>
+        <ul>
+          <li><a href="Project.html">Start Your Project</a></li>
+          <li><a href="Project.html">Request a Quote</a></li>
+          <li><a href="#pricing">View Packages</a></li>
+          <li><a href="#about">About JR MAX</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© <span id="year"></span> JR MAX Web Services. All rights reserved.</span>
+      <span>Designed with <span class="gold">✦</span> for digital growth.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- FLOATING WHATSAPP -->
+<a href="#" class="whatsapp-float" id="floatingWhatsApp" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
+  <svg viewBox="0 0 32 32" width="30" height="30" fill="currentColor" aria-hidden="true">
+    <path d="M16.02 3C8.85 3 3 8.84 3 16c0 2.3.6 4.54 1.74 6.5L3 29l6.67-1.75A12.95 12.95 0 0 0 16 29c7.17 0 13-5.84 13-13S23.18 3 16.02 3zm0 23.7c-1.98 0-3.92-.53-5.61-1.54l-.4-.24-3.96 1.04 1.06-3.86-.26-.42A10.7 10.7 0 0 1 5.2 16c0-5.96 4.86-10.8 10.82-10.8S26.8 10.04 26.8 16s-4.84 10.7-10.78 10.7zm5.93-8.1c-.33-.16-1.95-.96-2.26-1.07-.3-.12-.53-.16-.76.16-.23.33-.87 1.08-1.07 1.3-.2.23-.4.26-.73.1-.33-.16-1.4-.52-2.66-1.65-.98-.87-1.64-1.94-1.83-2.27-.2-.33-.02-.5.14-.66.14-.14.33-.4.5-.6.16-.2.21-.33.33-.55.1-.22.05-.42-.03-.58-.08-.16-.73-1.77-1-2.43-.27-.64-.54-.55-.73-.56h-.63c-.22 0-.58.08-.88.42-.3.33-1.15 1.12-1.15 2.74 0 1.61 1.18 3.17 1.34 3.4.16.22 2.31 3.52 5.6 4.93.78.34 1.4.55 1.88.7.8.26 1.52.22 2.1.13.64-.1 1.95-.8 2.22-1.57.28-.77.28-1.42.2-1.56-.08-.14-.3-.22-.63-.38z"/>
+  </svg>
+</a>
+
+<script>
+// Premium redesign micro-interactions (kept separate from site functionality).
+(function(){
+ const header=document.querySelector('header');
+ const onScroll=()=>{if(header)header.style.boxShadow=window.scrollY>20?'0 12px 40px rgba(0,0,0,.22)':'';};
+ window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+ document.querySelectorAll('.service-card,.price-card,.portfolio-card,.process-card,.why-item').forEach((el,i)=>{el.style.transitionDelay=(i%4)*55+'ms';});
+})();
+</script>
+
+<script>
+/* =========================================================
+   CONFIGURATION - EDIT THESE VALUES
+   ========================================================= */
+
+const CONFIG = {
+  // Enter your WhatsApp number WITH country code.
+  // Example: India = 91 followed by your number.
+  whatsapp: "918489446567",
+  email: "YOUR_EMAIL_HERE"
+};
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+const menuBtn = document.getElementById("menuBtn");
+const navlinks = document.getElementById("navlinks");
+
+if (menuBtn && navlinks) {
+  menuBtn.addEventListener("click", () => {
+    const isOpen = navlinks.classList.toggle("open");
+    menuBtn.setAttribute("aria-expanded", String(isOpen));
+    menuBtn.textContent = isOpen ? "✕" : "☰";
+  });
+}
+
+document.querySelectorAll("#navlinks a").forEach(link => {
+  link.addEventListener("click", () => {
+    if (navlinks) navlinks.classList.remove("open");
+    if (menuBtn) {
+      menuBtn.setAttribute("aria-expanded", "false");
+      menuBtn.textContent = "☰";
+    }
+  });
+});
+
+/* =========================================================
+   WHATSAPP HELPERS
+   ========================================================= */
+function getWhatsAppNumber(){
+  return CONFIG.whatsapp.replace(/\D/g,"");
+}
+
+function validWhatsApp(){
+  const number = getWhatsAppNumber();
+  return number.length >= 10;
+}
+
+function openWhatsApp(message){
+  if(!validWhatsApp()){
+    alert("WhatsApp contact is not configured yet. Please contact the website owner.");
+    return;
+  }
+  const url = "https://wa.me/" + getWhatsAppNumber() + "?text=" + encodeURIComponent(message);
+  window.open(url,"_blank");
+}
+
+function genericWhatsAppMessage(){
+  return "Hello JR MAX Web Services! I am interested in creating a website for my business. Can you share more details?";
+}
+
+const floatingWhatsApp = document.getElementById("floatingWhatsApp");
+if (floatingWhatsApp) {
+  floatingWhatsApp.addEventListener("click", function(e) {
+    e.preventDefault();
+    openWhatsApp(genericWhatsAppMessage());
+  });
+}
+
+/* =========================================================
+   PACKAGE BUTTONS
+   ========================================================= */
+document.querySelectorAll("[data-package]").forEach(btn => {
+  btn.addEventListener("click", event => {
+    event.preventDefault();
+    const packageName = btn.dataset.package || btn.textContent.trim();
+    const target = new URL("Project.html", window.location.href);
+    target.searchParams.set("package", packageName);
+    window.location.href = target.toString();
+  });
+});
+
+/* =========================================================
+   COPY UPI ID
+   ========================================================= */
+const copyUpiButton = document.getElementById("copyUpi");
+if (copyUpiButton) {
+  copyUpiButton.addEventListener("click", async () => {
+    const upiElement = document.getElementById("upiId");
+    const feedback = document.getElementById("upiFeedback");
+    const upi = upiElement ? upiElement.textContent.trim() : "";
+    if (!upi) {
+      if (feedback) feedback.textContent = "UPI ID is not available.";
+      return;
+    }
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(upi);
+      } else {
+        const temporary = document.createElement("textarea");
+        temporary.value = upi;
+        temporary.setAttribute("readonly", "");
+        temporary.style.position = "fixed";
+        temporary.style.opacity = "0";
+        document.body.appendChild(temporary);
+        temporary.select();
+        const copied = document.execCommand("copy");
+        temporary.remove();
+        if (!copied) throw new Error("Copy command was not successful");
+      }
+      if (feedback) feedback.textContent = "UPI ID copied successfully.";
+    } catch (error) {
+      if (feedback) feedback.textContent = "Could not copy automatically. Please select and copy the UPI ID.";
+    }
+  });
+}
+
+/* =========================================================
+   REVEAL ANIMATION
+   ========================================================= */
+if ("IntersectionObserver" in window) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("visible");
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: .12 });
+  document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+} else {
+  document.querySelectorAll(".reveal").forEach(el => el.classList.add("visible"));
+}
+
+/* =========================================================
+   FOOTER YEAR
+   ========================================================= */
+document.getElementById("year").textContent=new Date().getFullYear();
+
+/* =========================================================
+   EMAIL DISPLAY
+   ========================================================= */
+
+</script>
+
+
+<script>
+// Public read-only settings shared with the JR MAX admin dashboard.
+const JR_SUPABASE_URL = 'https://sgxcabslhxpdimpdlaom.supabase.co';
+const JR_SUPABASE_KEY = 'sb_publishable_zMYx5FrjlDXfo6zoeCk98Q_MnxsGmWB';
+const jrFallback = {business_name:'JR MAX Web Services',business_phone:'918489446567',upi:'8489446567@fam',business_email:'',packages:[
+ {name:'Starter Website - ₹1,999',price:1999,items:['Single-page website','Responsive mobile-friendly design','About and contact sections','WhatsApp contact button','Basic SEO setup','1 revision round']},
+ {name:'Business Website - ₹4,999',price:4999,items:['Up to 5 pages / sections as agreed','Premium responsive design','Services and portfolio sections','WhatsApp integration','Contact form','Basic SEO setup','2 revision rounds']},
+ {name:'Online Store - ₹7,999+',price:7999,items:['Product catalogue','Responsive store layout','Cart functionality','Order enquiry system','WhatsApp ordering','Basic SEO setup','3 revision rounds']}
+]};
+function jrSetText(id,value){const el=document.getElementById(id);if(el&&value!==undefined&&value!==null)el.textContent=String(value)}
+function jrRenderPackages(packages){
+ const cards=[...document.querySelectorAll('.pricing-grid .price-card')];
+ (packages||[]).slice(0,cards.length).forEach((pkg,i)=>{
+  const card=cards[i]; if(!card)return;
+  const heading=card.querySelector('h3'); if(heading)heading.textContent=(pkg.name||'Website package').replace(/\s*-\s*₹.*$/,'');
+  const price=card.querySelector('.price'); if(price){const amount=Number(pkg.price||0).toLocaleString('en-IN');price.innerHTML='₹'+amount+' <small>/ starting</small>'}
+  const ul=card.querySelector('ul'); if(ul)ul.innerHTML=(pkg.items||[]).map(item=>'<li></li>').join('');
+  if(ul)(pkg.items||[]).forEach((item,j)=>{if(ul.children[j])ul.children[j].textContent=item});
+  const link=card.querySelector('[data-package]'); if(link){link.dataset.package=pkg.name||'';link.href='Project.html?package='+encodeURIComponent(pkg.name||'')}
+ });
+}
+function jrApplyPublicSettings(raw){
+ const s={...jrFallback,...(raw||{})};
+ const phone=String(s.business_phone||jrFallback.business_phone).replace(/\D/g,'');
+ CONFIG.whatsapp=phone; CONFIG.email=s.business_email||'';
+ const wa='https://wa.me/'+phone;
+ ['floatingWhatsApp','contactWhatsApp'].forEach(id=>{const el=document.getElementById(id);if(el)el.href=wa});
+ const mail=document.getElementById('emailContact');if(mail){mail.href=s.business_email?'mailto:'+s.business_email:'#';jrSetText('emailDisplay',s.business_email||'')}
+ jrSetText('upiId',s.upi||jrFallback.upi);jrSetText('paymentRecipient',s.business_name||jrFallback.business_name);
+ const pay=document.getElementById('payUpiBtn');if(pay)pay.href='upi://pay?pa='+encodeURIComponent(s.upi||jrFallback.upi)+'&pn='+encodeURIComponent(s.business_name||jrFallback.business_name)+'&cu=INR';
+ jrRenderPackages(s.packages||jrFallback.packages);
+}
+(async()=>{
+ jrApplyPublicSettings(jrFallback);
+ try{const client=window.supabase.createClient(JR_SUPABASE_URL,JR_SUPABASE_KEY);const {data,error}=await client.from('jrmax_settings').select('value').eq('id','main').maybeSingle();if(error)throw error;if(data?.value)jrApplyPublicSettings(data.value);}
+ catch(err){console.error('JR MAX public settings could not be loaded:',err.message);}
+})();
+</script>
+
+</body>
+</html>
